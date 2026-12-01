@@ -1,6 +1,6 @@
 class Downloader {
   constructor(collectionUrl, progressCallback) {
-    this.collectionUrl = collectionUrl;
+    this.collectionUrl = collectionUrl
     this.documentCount = null
     this.documentsDownloaded = 0
     this.progressCallback = progressCallback
@@ -12,11 +12,11 @@ class Downloader {
     try {
       dirHandle = await this.getDirectoryHandle()
     } catch (err) {
-      console.error('Error getting save handle:', err);
+      console.error('Error getting save handle:', err)
       return false
     }
-    console.log("Got dirHandle", dirHandle)
-    await this.downloadDirectory(dirHandle, null);
+    console.log('Got dirHandle', dirHandle)
+    await this.downloadDirectory(dirHandle, null)
     return true
   }
 
@@ -25,15 +25,23 @@ class Downloader {
     if (directory === null) {
       this.documentCount = collection.document_count
     }
-    const documentGenerator = this.getDocumentsData(collection.documents_uri, directory)
+    const documentGenerator = this.getDocumentsData(
+      collection.documents_uri,
+      directory
+    )
     for await (const document of documentGenerator) {
-      console.log("Downloading file", document)
+      console.log('Downloading file', document)
       await this.downloadAndWriteFile(document, dirHandle)
       this.documentsDownloaded += 1
-      this.progressCallback(this.documentsDownloaded / this.documentCount * 100)  
+      this.progressCallback(
+        (this.documentsDownloaded / this.documentCount) * 100
+      )
     }
     for (const directory of collection.directories) {
-      const subDirHandle = await this.getSubDirectoryHandle(dirHandle, directory)
+      const subDirHandle = await this.getSubDirectoryHandle(
+        dirHandle,
+        directory
+      )
       await this.downloadDirectory(subDirHandle, directory)
     }
   }
@@ -44,7 +52,7 @@ class Downloader {
     if (directory) {
       params.append('directory', directory.id)
     } else {
-      params.append('directory', "-")
+      params.append('directory', '-')
     }
     url.search = params
     return url
@@ -52,83 +60,90 @@ class Downloader {
 
   async getCollectionData(directory = null) {
     const url = this.addDirectoryParamToUrl(this.collectionUrl, directory)
-    const response = await fetch(url);
-    return await response.json();
+    const response = await fetch(url)
+    return await response.json()
   }
 
   async *getDocumentsData(documentUrl, directory = null) {
     let url = this.addDirectoryParamToUrl(documentUrl, directory)
     while (url) {
-      const response = await fetch(url);
-      const data = await response.json();
+      const response = await fetch(url)
+      const data = await response.json()
       for (const obj of data.objects) {
         yield {
           id: obj.id,
           url: obj.file_url
         }
       }
-      url = data.meta.next;
+      url = data.meta.next
     }
   }
 
-  async getDirectoryHandle () {
+  async getDirectoryHandle() {
     const pickerOpts = {
       mode: 'readwrite',
       startIn: 'downloads'
-    };
+    }
 
-    return await window.showDirectoryPicker(pickerOpts);
+    return await window.showDirectoryPicker(pickerOpts)
   }
 
   async getSubDirectoryHandle(dirHandle, directory) {
     const dirName = directory.name.replace(/[\\/:*?"<>|]/gi, '_')
     try {
       // If directory exists, return handle
-      return await dirHandle.getDirectoryHandle(dirName, { create: false });
+      return await dirHandle.getDirectoryHandle(dirName, { create: false })
     } catch (e) {
-      if (e.name !== "NotFoundError") {
-        console.warn("Error getting subdirectory handle", directory)
+      if (e.name !== 'NotFoundError') {
+        console.warn('Error getting subdirectory handle', directory)
         throw e
       }
     }
     // If directory does not exist, try creating it
-    return await dirHandle.getDirectoryHandle(dirName, { create: true });
+    return await dirHandle.getDirectoryHandle(dirName, { create: true })
   }
 
   async downloadAndWriteFile(document, dirHandle) {
-    const filename = document.url.split('/').pop().replace(/\.pdf$/, `-${document.id}.pdf`);
+    const filename = document.url
+      .split('/')
+      .pop()
+      .replace(/\.pdf$/, `-${document.id}.pdf`)
     try {
       // if file exists, skip
-      await dirHandle.getFileHandle(filename, { create: false });
+      await dirHandle.getFileHandle(filename, { create: false })
       return
     } catch (e) {
-      if (e.name !== "NotFoundError") {
+      if (e.name !== 'NotFoundError') {
         throw e
       }
     }
-    const fileHandle = await dirHandle.getFileHandle(filename, { create: true });
-    const response = await fetch(document.url);
+    const fileHandle = await dirHandle.getFileHandle(filename, { create: true })
+    const response = await fetch(document.url)
     if (response.status !== 200) {
-      throw new Error(`Failed to download ${document.url}: ${response.status}`);
+      throw new Error(`Failed to download ${document.url}: ${response.status}`)
     }
-    const writable = await fileHandle.createWritable();
-    const reader = response.body.getReader();
+    const writable = await fileHandle.createWritable()
+    const reader = response.body.getReader()
     let bytesWritten = 0
     while (true) {
-      const {value, done} = await reader.read();
-      if (done) break;
-      await writable.write(value);
+      const { value, done } = await reader.read()
+      if (done) break
+      await writable.write(value)
       bytesWritten += value.byteLength
     }
-    await writable.close();
+    await writable.close()
     if (bytesWritten === 0) {
-      console.warn("File is empty", document)
+      console.warn('File is empty', document)
     }
   }
 }
 
-
-const startDownload = async (collectionUrl, downloadError, downloadButton, downloadProgress) => {
+const startDownload = async (
+  collectionUrl,
+  downloadError,
+  downloadButton,
+  downloadProgress
+) => {
   const progressCallback = (progress) => {
     downloadProgress.setAttribute('aria-valuenow', progress)
     const bar = downloadProgress.querySelector('.progress-bar')
@@ -136,40 +151,45 @@ const startDownload = async (collectionUrl, downloadError, downloadButton, downl
     bar.classList.remove('progress-bar-animated')
   }
   const downloader = new Downloader(collectionUrl, progressCallback)
-  downloadButton.disabled = true;
+  downloadButton.disabled = true
   downloadProgress.hidden = false
-  downloadButton.textContent = downloadButton.dataset.downloading;
+  downloadButton.textContent = downloadButton.dataset.downloading
   let result
   try {
-    result = await downloader.start();
+    result = await downloader.start()
   } catch (err) {
-    downloadError.textContent = err.message;
-    downloadError.hidden = false;
+    downloadError.textContent = err.message
+    downloadError.hidden = false
     return
   }
   if (result) {
     progressCallback(100)
-    downloadButton.textContent = downloadButton.dataset.downloaded;
+    downloadButton.textContent = downloadButton.dataset.downloaded
   } else {
-    downloadButton.disabled = false;
+    downloadButton.disabled = false
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const downloadSection = document.querySelector('[data-fcdownload]')
-    const downloadButton = downloadSection?.querySelector('button');
-    const downloadProgress = downloadSection?.querySelector('.progress');
-    const downloadError = downloadSection.querySelector('.alert')
-    if (downloadButton === null) {
-        return;
-    }
-    if ('showDirectoryPicker' in window) {
-        downloadButton.addEventListener('click', () => {
-          const collectionUrl = downloadSection.dataset.fcdownload
-          startDownload(collectionUrl, downloadError, downloadButton, downloadProgress);
-        });
-    } else {
-        downloadButton.disabled = true;
-        downloadError.hidden = false;
-    }
-});
+  const downloadSection = document.querySelector('[data-fcdownload]')
+  const downloadButton = downloadSection?.querySelector('button')
+  const downloadProgress = downloadSection?.querySelector('.progress')
+  const downloadError = downloadSection.querySelector('.alert')
+  if (downloadButton === null) {
+    return
+  }
+  if ('showDirectoryPicker' in window) {
+    downloadButton.addEventListener('click', () => {
+      const collectionUrl = downloadSection.dataset.fcdownload
+      startDownload(
+        collectionUrl,
+        downloadError,
+        downloadButton,
+        downloadProgress
+      )
+    })
+  } else {
+    downloadButton.disabled = true
+    downloadError.hidden = false
+  }
+})

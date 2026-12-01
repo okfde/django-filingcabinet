@@ -3,12 +3,14 @@
     :href="pageAnchor"
     class="d-flex search-preview-page text-white"
     :class="{ 'bg-dark': isCurrent }"
-    @click.prevent="navigate">
+    @click.prevent="navigate"
+  >
     <img
       :src="imageUrl"
       alt=""
       class="flex-shrink-0 img-fluid"
-      style="height: 90px" />
+      style="height: 90px"
+    />
     <div class="flex-grow-1 ms-2">
       <h6>
         {{ i18n.page }} {{ page.number }} -
@@ -20,7 +22,8 @@
       <div class="query-highlight">
         <template
           v-for="result in matches.results"
-          :key="result.query_highlight">
+          :key="result.query_highlight"
+        >
           <!-- eslint-disable-next-line vue/no-v-html -->
           <span v-html="result.query_highlight" />
         </template>

@@ -6,7 +6,8 @@
       class="form-control"
       @input="updateMin($event.target.value)"
       @change="updateMin($event.target.value)"
-      @keyup.enter="submit" />
+      @keyup.enter="submit"
+    />
     <span class="input-group-text">-</span>
     <input
       :value="max"
@@ -14,7 +15,8 @@
       class="form-control"
       @input="updateMax($event.target.value)"
       @change="updateMax($event.target.value)"
-      @keyup.enter="submit" />
+      @keyup.enter="submit"
+    />
   </div>
 </template>
 

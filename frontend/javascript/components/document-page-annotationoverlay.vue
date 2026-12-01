@@ -3,7 +3,8 @@
     class="annotation"
     :style="annotationStyle"
     :class="{ current: isCurrent }"
-    @click="$emit('currentannotation', annotation.id)">
+    @click="$emit('currentannotation', annotation.id)"
+  >
     <span class="visually-hidden">{{ annotation.title }}</span>
   </div>
 </template>

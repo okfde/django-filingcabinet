@@ -12,7 +12,8 @@
       size-field="normalSize"
       :emit-update="true"
       :buffer="buffer"
-      @update="updateCurrentPage">
+      @update="updateCurrentPage"
+    >
       <DocumentPage
         :key="item.number"
         :page="item"
@@ -27,7 +28,8 @@
         @currentannotation="$emit('currentannotation', $event)"
         @activateannotationform="$emit('activateannotationform', $event)"
         @deleteannotation="$emit('deleteannotation', $event)"
-        @navigate="$emit('navigate', $event)" />
+        @navigate="$emit('navigate', $event)"
+      />
     </RecycleScroller>
   </div>
 </template>

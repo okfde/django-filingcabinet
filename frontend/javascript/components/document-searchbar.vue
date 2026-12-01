@@ -6,20 +6,23 @@
           type="button"
           class="btn btn-sm btn-light"
           :disabled="!hasPrev"
-          @click="prevSearchResult">
+          @click="prevSearchResult"
+        >
           <i class="fa fa-chevron-left" />
         </button>
         <button
           type="button"
           class="btn btn-sm btn-light"
           :disabled="!hasNext"
-          @click="nextSearchResult">
+          @click="nextSearchResult"
+        >
           <i class="fa fa-chevron-right" />
         </button>
         <div
           v-if="searching"
           class="spinner-border spinner-border-sm"
-          role="status">
+          role="status"
+        >
           <span class="visually-hidden">{{ i18n.searching }}</span>
         </div>
       </div>
@@ -34,7 +37,8 @@
           v-model="search"
           type="text"
           class="search-input form-control form-control-sm"
-          @keydown.enter="runSearch" />
+          @keydown.enter="runSearch"
+        />
         <button class="btn btn-outline-light" @click="runSearch">
           {{ i18n.search }}
         </button>

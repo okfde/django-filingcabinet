@@ -5,14 +5,16 @@
         v-for="format in imageFormats"
         :key="format"
         :srcset="imageUrl.replace(/\.png/, '.png.' + format)"
-        :type="'image/' + format" />
+        :type="'image/' + format"
+      />
       <img
         v-show="imageLoaded"
         ref="image"
         :src="imageUrl"
         alt=""
         class="img-fluid page-image"
-        @load="onImageLoad" />
+        @load="onImageLoad"
+      />
     </picture>
     <div v-if="!imageLoaded" class="spinner-grow" role="status">
       <span class="visually-hidden">{{ i18n.loading }}</span>

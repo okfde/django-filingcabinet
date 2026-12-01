@@ -4,7 +4,8 @@
       :href="documentUrl"
       class="preview-doc"
       target="_blank"
-      @click="navigate">
+      @click="navigate"
+    >
       <img
         v-if="imageUrl"
         v-show="imageLoaded"
@@ -12,7 +13,8 @@
         :src="imageUrl"
         alt=""
         class="img-fluid page-image"
-        @load="onImageLoad" />
+        @load="onImageLoad"
+      />
       <div v-if="!imageLoaded" class="spinner-grow" role="status">
         <span class="visually-hidden">Loading...</span>
       </div>

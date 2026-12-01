@@ -6,12 +6,14 @@
       :items="pages"
       key-field="number"
       size-field="smallSize"
-      :emit-update="true">
+      :emit-update="true"
+    >
       <DocumentPreviewPage
         :key="item.number"
         :page="item"
         :image-formats="imageFormats"
-        @navigate="navigate" />
+        @navigate="navigate"
+      />
     </RecycleScroller>
   </div>
 </template>

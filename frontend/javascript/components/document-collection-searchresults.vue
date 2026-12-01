@@ -17,7 +17,8 @@
           :page="page.number"
           :highlight="page.query_highlight"
           :image="page.image"
-          @navigate="navigate" />
+          @navigate="navigate"
+        />
       </div>
     </div>
   </div>

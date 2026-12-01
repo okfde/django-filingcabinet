@@ -6,7 +6,8 @@
           <div class="mb-3 row">
             <label
               for="document-collection-search"
-              class="col-sm-3 col-md-2 col-form-label">
+              class="col-sm-3 col-md-2 col-form-label"
+            >
               {{ i18n.searchTerm }}
             </label>
             <div class="col-sm-9 col-md-10">
@@ -15,7 +16,8 @@
                 v-model="search"
                 type="search"
                 class="search-input form-control"
-                @keydown.enter="runSearch" />
+                @keydown.enter="runSearch"
+              />
             </div>
           </div>
           <DocumentFilter
@@ -24,7 +26,8 @@
             :filter="filter"
             :value="filterValues.get(filter.key) || ''"
             @input="updateFilter"
-            @submit="runSearch" />
+            @submit="runSearch"
+          />
         </div>
       </div>
       <div class="row mb-2">
@@ -32,7 +35,8 @@
           <div
             v-if="searching"
             class="spinner-border spinner-border-sm"
-            role="status" />
+            role="status"
+          />
           <small v-if="searching">{{ i18n.searching }}</small>
           <small v-if="searcher && searcher.done">
             <template v-if="searcher.term">
@@ -62,7 +66,8 @@
               v-if="showSearchFeed"
               :href="rssUrl"
               class="text-white ms-2"
-              target="_blank">
+              target="_blank"
+            >
               <i class="fa fa-rss" aria-hidden="true" />
             </a>
             <template v-if="directory">
@@ -81,7 +86,8 @@
               v-model="search"
               type="search"
               class="search-input form-control form-control-sm"
-              @keydown.enter="runSearch" />
+              @keydown.enter="runSearch"
+            />
             <button class="btn btn-outline-light" @click="runSearch">
               {{ i18n.search }}
             </button>
@@ -97,7 +103,8 @@
             :values="facet.values"
             :filter="facet.filter"
             :value="facet.value"
-            @select="setFilter(facet.filter.key, $event)" />
+            @select="setFilter(facet.filter.key, $event)"
+          />
         </div>
       </div>
     </div>

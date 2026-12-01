@@ -8,12 +8,14 @@
       :item-size="itemSize"
       key-field="rowId"
       :emit-update="true"
-      @update="showRow">
+      @update="showRow"
+    >
       <div v-if="item.loaded" class="row pt-3">
         <div
           v-for="document in item.documents"
           :key="document.id"
-          class="col-md-4 col-lg-3">
+          class="col-md-4 col-lg-3"
+        >
           <DocumentPreview :document="document" @navigate="navigate" />
         </div>
       </div>
@@ -79,8 +81,8 @@ export default {
       return document.body.clientWidth >= BS_LG
         ? 4
         : document.body.clientWidth >= BS_MD
-        ? 3
-        : 1
+          ? 3
+          : 1
     }
   },
   mounted() {

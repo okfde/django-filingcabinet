@@ -5,13 +5,15 @@
     :class="{ current: isCurrent, 'has-rect': hasRect }"
     @mouseover="activateAnnotation"
     @mouseout="deactivateAnnotation"
-    @click="permanentlyActivateAnnotation">
+    @click="permanentlyActivateAnnotation"
+  >
     <h6>
       {{ annotation.title }}
       <button
         v-if="annotation.can_delete"
         class="btn btn-sm btn-danger float-end delete-button"
-        @click="deleteAnnotation">
+        @click="deleteAnnotation"
+      >
         <i class="fa fa-ban"></i>
       </button>
     </h6>

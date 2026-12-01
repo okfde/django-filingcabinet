@@ -14,7 +14,8 @@
           :min="filter.min"
           :max="filter.max"
           @keyup.enter="submit"
-          @input="updateFilter($event.target.value)" />
+          @input="updateFilter($event.target.value)"
+        />
       </div>
     </template>
     <template v-if="filter.type == 'choice'">
@@ -24,12 +25,14 @@
           :value="value"
           class="form-control"
           @keyup.enter="submit"
-          @input="updateFilter($event.target.value)">
+          @input="updateFilter($event.target.value)"
+        >
           <option value="">---</option>
           <option
             v-for="opt in filter.choices"
             :key="opt.value"
-            :value="opt.value">
+            :value="opt.value"
+          >
             {{ opt.label ? opt.label[lang] : opt.value }}
           </option>
         </select>
@@ -41,7 +44,8 @@
           :value="value || {}"
           :filter="filter"
           @submit="submit"
-          @input="updateFilter" />
+          @input="updateFilter"
+        />
       </div>
     </template>
   </div>

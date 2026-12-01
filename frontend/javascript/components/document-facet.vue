@@ -5,7 +5,8 @@
       <button
         v-if="value"
         class="btn btn-sm btn-link text-white"
-        @click="$emit('select', '')">
+        @click="$emit('select', '')"
+      >
         <span class="visually-hidden">{{ i18n.clear }}</span>
         <i class="fa fa-close" />
       </button>
@@ -15,7 +16,8 @@
         <a
           v-if="!facet.selected"
           href="#"
-          @click.prevent="selectFacetValue(facet.value)">
+          @click.prevent="selectFacetValue(facet.value)"
+        >
           {{ facet.label }} ({{ facet.count }} {{ i18n.pages }})
         </a>
         <span v-else>

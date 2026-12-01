@@ -3,7 +3,8 @@
     <div v-if="!showAnnotationForm && canAnnotate" class="text-end mb-2">
       <button
         class="btn btn-sm btn-light text-body-secondary"
-        @click="activateForm(false)">
+        @click="activateForm(false)"
+      >
         {{ i18n.addAnnotation }}
       </button>
     </div>
@@ -13,24 +14,28 @@
         <input
           v-model="title"
           type="text"
-          class="form-control form-control-sm" />
+          class="form-control form-control-sm"
+        />
       </div>
       <div class="mb-3">
         <label>{{ i18n.description }}</label>
         <textarea
           v-model="description"
-          class="form-control form-control-sm"></textarea>
+          class="form-control form-control-sm"
+        ></textarea>
       </div>
       <div class="text-end">
         <button
           class="btn btn-sm btn-light"
-          @click.prevent="$emit('activateannotationform', null)">
+          @click.prevent="$emit('activateannotationform', null)"
+        >
           {{ i18n.cancel }}
         </button>
         <button
           class="btn btn-sm btn-secondary"
           :disabled="!formValid"
-          @click.prevent="postAnnotation">
+          @click.prevent="postAnnotation"
+        >
           {{ i18n.addAnnotation }}
         </button>
       </div>
@@ -42,7 +47,8 @@
         :annotation="annotation"
         :current-annotation="currentAnnotation"
         @currentannotation="$emit('currentannotation', $event)"
-        @deleteannotation="$emit('deleteannotation', $event)" />
+        @deleteannotation="$emit('deleteannotation', $event)"
+      />
     </div>
   </div>
 </template>

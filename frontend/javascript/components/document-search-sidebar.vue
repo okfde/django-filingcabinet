@@ -1,19 +1,22 @@
 <template>
   <div
     class="document-search-pages bg-secondary text-light"
-    :style="{ height: height }">
+    :style="{ height: height }"
+  >
     <RecycleScroller
       v-slot="{ item }"
       class="scroller"
       :items="pages"
       key-field="number"
-      :item-size="116">
+      :item-size="116"
+    >
       <DocumentSearchPreview
         :key="item.number"
         :matches="item"
         :page="documentPages[item.number - 1]"
         :current-page="currentPage"
-        @navigate="navigate(item)" />
+        @navigate="navigate(item)"
+      />
     </RecycleScroller>
   </div>
 </template>

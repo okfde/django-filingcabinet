@@ -8,7 +8,8 @@
               v-for="format in supportedFormats"
               :key="format"
               :srcset="previewImageUrl.replace(/\.png/, '.png.' + format)"
-              :type="'image/' + format" />
+              :type="'image/' + format"
+            />
             <img
               :src="previewImageUrl"
               :alt="pageLabel"
@@ -18,14 +19,16 @@
               }"
               class="page-image-placeholder"
               draggable="false"
-              loading="lazy" />
+              loading="lazy"
+            />
           </picture>
           <picture>
             <source
               v-for="pic in imageSources"
               :key="pic.type"
               :srcset="pic.srcset"
-              :type="pic.type" />
+              :type="pic.type"
+            />
             <img
               v-if="page.image_url"
               v-show="imageLoaded"
@@ -37,17 +40,20 @@
               class="page-image"
               draggable="false"
               :class="{ 'annotation-form': showAnnotationForm }"
-              @load="onImageLoad" />
+              @load="onImageLoad"
+            />
           </picture>
           <div class="pdf-layer" :style="imageOverlayStyle">
             <div
               ref="textLayer"
               class="text-layer"
-              :style="imageOverlayStyle" />
+              :style="imageOverlayStyle"
+            />
             <div
               ref="annotationLayer"
               class="annotation-layer"
-              :style="imageOverlayStyle" />
+              :style="imageOverlayStyle"
+            />
           </div>
 
           <div v-if="showText && !showAnnotationForm" class="page-text">
@@ -61,11 +67,13 @@
             :style="imageOverlayStyle"
             @mousedown="mouseDown"
             @mousemove="mouseMove"
-            @mouseup="mouseUp">
+            @mouseup="mouseUp"
+          >
             <div
               v-if="annotationRect"
               :style="annotationRectStyle"
-              class="annotation-rect" />
+              class="annotation-rect"
+            />
           </div>
           <div
             v-if="
@@ -76,14 +84,16 @@
               annotationsWithRect.length
             "
             class="annotation-overlay-container"
-            :style="imageOverlayStyle">
+            :style="imageOverlayStyle"
+          >
             <PageAnnotationOverlay
               v-for="annotation in annotationsWithRect"
               :key="annotation.id"
               :page="page"
               :annotation="annotation"
               :current-annotation="currentAnnotation"
-              @currentannotation="annotationRectClicked" />
+              @currentannotation="annotationRectClicked"
+            />
           </div>
         </div>
         <p class="page-number">
@@ -101,7 +111,8 @@
         :active-annotation-form="annotationForm"
         @currentannotation="$emit('currentannotation', $event)"
         @activateannotationform="$emit('activateannotationform', $event)"
-        @deleteannotation="$emit('deleteannotation', $event)" />
+        @deleteannotation="$emit('deleteannotation', $event)"
+      />
     </div>
   </div>
 </template>
@@ -110,7 +121,10 @@
 import PageAnnotations from './document-annotations.vue'
 import PageAnnotationOverlay from './document-page-annotationoverlay.vue'
 
-import { LinkTarget, PDFLinkService } from 'pdfjs-dist/lib/web/pdf_link_service.js'
+import {
+  LinkTarget,
+  PDFLinkService
+} from 'pdfjs-dist/lib/web/pdf_link_service.js'
 import { toRaw } from 'vue'
 
 const PAGE_SIZES = {
