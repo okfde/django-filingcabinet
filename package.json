@@ -30,7 +30,7 @@
     "eslint": "^9.25.1",
     "prettier": "^3.5.3",
     "prettier-config-standard": "^7.0.0",
-    "sass": "^1.54.4",
+    "sass": "^1.108.2",
     "vite": "^4.4.7"
   },
   "prettier": "prettier-config-standard",
