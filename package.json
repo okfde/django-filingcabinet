@@ -25,14 +25,14 @@
     "vue-virtual-scroller": "^2.0.0-alpha.1"
   },
   "devDependencies": {
-    "@okfde/eslint-config-froide": "^1.2.1",
-    "@vitejs/plugin-vue": "^4.2.3",
-    "eslint": "^9.25.1",
+    "@okfde/eslint-config-froide": "^1.4.0",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "eslint": "^9.32.0",
     "prettier": "^3.5.3",
     "prettier-config-standard": "^7.0.0",
     "sass": "^1.108.2",
-    "vite": "^4.4.7"
+    "vite": "^8.4.0"
   },
   "prettier": "prettier-config-standard",
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.25.1"
 }
