@@ -159,6 +159,7 @@ import { findPageByOffset, getData, postData } from '../lib/utils.js'
 const BOOTSTRAP_MD = 768
 const BOOTSTRAP_LG = 992
 const GUTTER = 30
+const PAGE_BOTTOM_MARGIN = 40 // 24 px page number + 1rem/16px bottom margin
 const MAX_PDF_SIZE = 1024 * 1024 * 5
 
 function range(size, startAt = 0) {
@@ -563,12 +564,12 @@ export default {
         }
         p.image_url = this.pageTemplate.replace(/\{page\}/, p.number)
         const ratio = p.height / p.width
-        const normalSize = Math.ceil(zoomedWidth * ratio) + 60
+        const normalSize = Math.ceil(zoomedWidth * ratio) + PAGE_BOTTOM_MARGIN
         offset += normalSize
         p.offset = offset
         p.zoomedWidth = zoomedWidth
         p.normalSize = normalSize
-        p.smallSize = Math.ceil(smallWidth * ratio) + 40
+        p.smallSize = Math.ceil(smallWidth * ratio) + PAGE_BOTTOM_MARGIN
 
         return p
       })
@@ -620,9 +621,9 @@ export default {
       if (this.isFramed) {
         getScroll(this.$refs.document).scrollTo(0, offset)
       } else {
-        const top = this.$refs.documentContainer.offsetTop
+        const top = this.$refs.document.offsetTop
         const barHeight = this.$refs.toolbarBars.clientHeight
-        window.scrollTo(0, top + offset - barHeight)
+        window.scrollTo(0, top + offset + barHeight)
       }
       this.currentPage = number
       console.log('navigate scroll', offset)
