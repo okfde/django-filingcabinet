@@ -19,7 +19,7 @@
     <div v-if="!imageLoaded" class="spinner-grow" role="status">
       <span class="visually-hidden">{{ i18n.loading }}</span>
     </div>
-    <p>
+    <p class="text-light">
       {{ page.number }}
     </p>
   </a>
@@ -87,6 +87,7 @@ export default {
   display: block;
   text-align: center;
   padding: 0 0.5rem;
+  text-decoration: none;
 }
 .document-preview-page .page-image {
   border: 1px solid #aaa;
@@ -95,7 +96,5 @@ export default {
 .document-preview-page p,
 .document-preview-page p:hover {
   text-align: center;
-  color: #fff;
-  text-decoration: none;
 }
 </style>
