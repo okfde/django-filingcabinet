@@ -178,6 +178,8 @@ import { Tooltip } from 'bootstrap'
 import { triggerDownload } from '../lib/utils.js'
 import CopyButton from './copy-button.vue'
 
+import { toRaw } from 'vue'
+
 export default {
   name: 'DocumentToolbar',
   props: {
@@ -309,7 +311,7 @@ export default {
         filename = `${filename}.pdf`
       }
       if (this.pdfDocument) {
-        this.pdfDocument
+        toRaw(this.pdfDocument)
           .getData()
           .then((data) => {
             const blob = new Blob([data], { type: 'application/pdf' })

@@ -121,10 +121,6 @@
 import PageAnnotations from './document-annotations.vue'
 import PageAnnotationOverlay from './document-page-annotationoverlay.vue'
 
-import {
-  LinkTarget,
-  PDFLinkService
-} from 'pdfjs-dist/lib/web/pdf_link_service.js'
 import { toRaw } from 'vue'
 
 const PAGE_SIZES = {
@@ -303,8 +299,9 @@ export default {
     },
     zoomedWidth: function () {
       console.log('width changed')
-      if (this.pdfPage && this.pdfTextContent) {
-        this.renderText(this.pdfPage, this.pdfTextContent, this.pdfAnnotations)
+      if (this.pdfPage) {
+        this.renderText(this.pdfPage)
+        this.renderAnnotations(this.pdfPage)
       }
     }
   },
@@ -423,27 +420,18 @@ export default {
             return
           }
           this.pdfPage = pdfPage
-          Promise.all([
-            pdfPage.getTextContent(),
-            pdfPage.getAnnotations({ intent: 'display' })
-          ]).then(([content, annotations]) => {
-            if (this.destroyed) {
-              return
-            }
-            this.pdfAnnotations = annotations
-            this.pdfTextContent = content
-            this.renderText(
-              this.pdfPage,
-              this.pdfTextContent,
-              this.pdfAnnotations
-            )
-          })
+
+          if (this.destroyed) {
+            return
+          }
+          this.renderText(this.pdfPage)
+          this.renderAnnotations(this.pdfPage)
         })
         .catch((err) => {
           console.error(err)
         })
     },
-    renderText(pdfPage, pdfTextContent, pdfAnnotations) {
+    async renderText(pdfPage) {
       if (this.destroyed) {
         return
       }
@@ -452,52 +440,39 @@ export default {
       })
       // Rendering text layer as HTML.
       this.$refs.textLayer.innerHTML = ''
-      console.log('Rendering content', pdfTextContent)
-      const readableStream = pdfPage.streamTextContent({
-        normalizeWhitespace: true,
-        includeMarkedContent: true
+      const viewer = await import('pdfjs-dist/web/pdf_viewer.mjs')
+      const builder = new viewer.TextLayerBuilder({
+        pdfPage
       })
-      this.$root.PDFJS.renderTextLayer({
-        textContent: pdfTextContent,
-        textContentStream: readableStream,
-        container: this.$refs.textLayer,
+      await builder.render({
         viewport,
-        enhanceTextSelection: true
+        images: undefined
       })
-
-      if (pdfAnnotations.length === 0) {
+      this.$refs.textLayer.append(builder.div)
+    },
+    async renderAnnotations(pdfPage) {
+      if (this.pdfAnnotations === undefined) {
+        this.pdfAnnotations = await pdfPage.getAnnotations({
+          intent: 'display'
+        })
+      }
+      if (this.pdfAnnotations.length === 0) {
         return
       }
-      const linkService = new PDFLinkService({
-        externalLinkTarget: LinkTarget.BLANK,
-        externalLinkRel: 'noopener nofollow noreferrer',
-        externalLinkEnabled: true
+      const viewport = pdfPage.getViewport({
+        scale: this.page.zoomedWidth / pdfPage.view[2]
       })
-      linkService.setDocument(this.pdfDocument)
-      // Set shim viewer to navigate
-      linkService.setViewer({
-        scrollPageIntoView: (options) => {
-          this.$emit('navigate', {
-            number: options.pageNumber,
-            source: 'link'
-          })
-        }
+      const viewer = await import('pdfjs-dist/web/pdf_viewer.mjs')
+      const builder = new viewer.AnnotationLayerBuilder({
+        pdfPage,
+        linkService: toRaw(this.$root.linkService),
+        downloadManager: null
       })
-      const parameters = {
-        viewport: viewport.clone({ dontFlip: true }),
-        div: this.$refs.annotationLayer,
-        annotations: pdfAnnotations,
-        page: this.pdfPage,
-        // imageResourcesPath: this.imageResourcesPath,
-        renderInteractiveForms: false,
-        linkService
-        // downloadManager: this.downloadManager,
-      }
-      if (this.$refs.annotationLayer.querySelector('section')) {
-        this.$root.PDFJS.AnnotationLayer.update(parameters)
-      } else {
-        this.$root.PDFJS.AnnotationLayer.render(parameters)
-      }
+      this.$refs.annotationLayer.innerHTML = ''
+      await builder.render({
+        viewport: viewport
+      })
+      this.$refs.annotationLayer.append(builder.div)
     }
   }
 }
@@ -581,32 +556,159 @@ export default {
   height: 100%;
   margin: 0 auto;
 }
+.textLayer {
+  color-scheme: only light;
 
-.text-layer {
   position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  overflow: hidden;
   text-align: initial;
-  opacity: 0.2;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
   line-height: 1;
-  /* left: 50%;
-  transform: translateX(-50%) */
-  height: 100%;
-  margin: 0 auto;
-}
-.text-layer > div,
-.text-layer > span,
-.textLayer > br {
-  color: transparent;
-  position: absolute;
-  white-space: pre;
-  cursor: text;
-  transform-origin: 0% 0%;
-}
+  letter-spacing: normal;
+  word-spacing: normal;
+  -webkit-text-size-adjust: none;
+  -moz-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 0;
 
+  &.highlighting {
+    touch-action: none;
+  }
+
+  :is(span, br) {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    user-select: text;
+  }
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+
+  > :not(.markedContent),
+  .markedContent span:not(.markedContent) {
+    z-index: 1;
+
+    --font-height: 0;
+    font-size: calc(var(--text-scale-factor) * var(--font-height));
+
+    --scale-x: 1;
+    --rotate: 0deg;
+    transform: rotate(var(--rotate)) scaleX(var(--scale-x))
+      scale(var(--min-font-size-inv));
+  }
+
+  .markedContent {
+    display: contents;
+  }
+
+  span[role='img'] {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+
+  .highlight {
+    --highlight-bg-color: rgb(180 0 170 / 0.25);
+    --highlight-selected-bg-color: rgb(0 100 0 / 0.25);
+    --highlight-backdrop-filter: none;
+    --highlight-selected-backdrop-filter: none;
+
+    @media screen and (forced-colors: active) {
+      --highlight-bg-color: transparent;
+      --highlight-selected-bg-color: transparent;
+      --highlight-backdrop-filter: var(--hcm-highlight-filter);
+      --highlight-selected-backdrop-filter: var(
+        --hcm-highlight-selected-filter
+      );
+    }
+
+    margin: -1px;
+    padding: 1px;
+    background-color: var(--highlight-bg-color);
+    backdrop-filter: var(--highlight-backdrop-filter);
+    border-radius: 4px;
+
+    &.appended {
+      position: initial;
+    }
+
+    &.begin {
+      border-radius: 4px 0 0 4px;
+    }
+
+    &.end {
+      border-radius: 0 4px 4px 0;
+    }
+
+    &.middle {
+      border-radius: 0;
+    }
+
+    &.selected {
+      background-color: var(--highlight-selected-bg-color);
+      backdrop-filter: var(--highlight-selected-backdrop-filter);
+      scroll-margin-top: 50px;
+    }
+  }
+
+  ::-moz-selection {
+    background: rgba(0 0 255 / 0.25);
+    background: color-mix(in srgb, AccentColor, transparent 50%);
+    color: transparent;
+  }
+
+  ::selection {
+    background: rgba(0 0 255 / 0.25);
+    background: color-mix(in srgb, AccentColor, transparent 50%);
+    color: transparent;
+  }
+
+  &.selectionRendering {
+    ::-moz-selection {
+      background: transparent;
+      color: transparent;
+    }
+    ::selection {
+      background: transparent;
+      color: transparent;
+    }
+  }
+  br::-moz-selection {
+    background: transparent;
+  }
+  br::selection {
+    background: transparent;
+  }
+
+  .endOfContent {
+    display: block;
+    position: absolute;
+    inset: 100% 0 0;
+    z-index: 0;
+    cursor: default;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+  }
+
+  &.selecting .endOfContent {
+    top: 0;
+  }
+}
+.annotation-layer {
+  position: absolute;
+  top: 0;
+}
 .annotation-layer section {
   position: absolute;
 }

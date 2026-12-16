@@ -144,7 +144,7 @@
 <script>
 import { nextTick } from 'vue'
 
-import PDFJSWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url'
+import PDFJSWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
 import DocumentOutlineSidebar from './document-outline-sidebar.vue'
 import DocumentPages from './document-pages.vue'
@@ -811,32 +811,61 @@ export default {
         postData(url, {}, this.$root.csrfToken, 'DELETE')
       }
     },
-    loadPDF() {
-      import('pdfjs-dist')
-        .then((PDFJS) => {
-          const currentModuleUrl = new URL(import.meta.url)
-          const staticOrigin = currentModuleUrl.origin
-          const configuredWorkerUrl = new URL(PDFJSWorkerUrl, import.meta.url)
-          const workerUrl = staticOrigin + configuredWorkerUrl.pathname
-          this.$root.PDFJS = PDFJS
-          this.$root.PDFJS.GlobalWorkerOptions.workerSrc = workerUrl
-          console.log('Loaded PDFJS', PDFJSWorkerUrl, this.$root.PDFJS)
-          console.log('Loading PDF', this.document.file_url)
-          const loadingTask = this.$root.PDFJS.getDocument({
-            url: this.document.file_url,
-            isEvalSupported: false
+    async loadPDF() {
+      const PDFJS = await import('pdfjs-dist')
+      const currentModuleUrl = new URL(import.meta.url)
+      const staticOrigin = currentModuleUrl.origin
+      const configuredWorkerUrl = new URL(PDFJSWorkerUrl, import.meta.url)
+      const workerUrl = staticOrigin + configuredWorkerUrl.pathname
+      this.$root.PDFJS = PDFJS
+      globalThis.pdfjsLib = PDFJS
+      this.$root.PDFJS.GlobalWorkerOptions.workerSrc = workerUrl
+      console.log('Loaded PDFJS', PDFJSWorkerUrl, this.$root.PDFJS)
+      console.log('Loading PDF', this.document.file_url)
+      try {
+        const loadingTask = this.$root.PDFJS.getDocument({
+          url: this.document.file_url
+          // isEvalSupported: false
+        })
+        this.pdfDocument = await loadingTask.promise
+      } catch (err) {
+        console.warn(err)
+        return
+      }
+      const viewer = await import('pdfjs-dist/web/pdf_viewer.mjs')
+      const linkService = new viewer.PDFLinkService({
+        // Fake event bus
+        eventBus: {
+          on: () => null,
+          dispatch: () => null
+        },
+        externalLinkTarget: viewer.LinkTarget.BLANK,
+        externalLinkRel: 'noopener nofollow noreferrer',
+        externalLinkEnabled: true
+      })
+      linkService.setDocument(this.pdfDocument)
+      linkService.setViewer({
+        scrollPageIntoView: (options) => {
+          this.navigate({
+            number: options.pageNumber,
+            source: 'link'
           })
-          loadingTask.promise
-            .then((pdfDocument) => {
-              this.pdfDocument = pdfDocument
-            })
-            .catch((err) => {
-              console.warn(err)
-            })
-        })
-        .catch((err) => {
-          console.warn(err)
-        })
+        },
+        pageLabelToPageNumber: (val) => val,
+        nextPage: () => {
+          this.navigate({
+            number: this.currentPage + 1,
+            source: 'link'
+          })
+        },
+        previousPage: () => {
+          this.navigate({
+            number: Math.max(1, this.currentPage - 1),
+            source: 'link'
+          })
+        }
+      })
+      this.$root.linkService = linkService
     }
   },
   provide() {
