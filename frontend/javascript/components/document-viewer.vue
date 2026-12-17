@@ -144,7 +144,7 @@
 <script>
 import { nextTick } from 'vue'
 
-import PDFJSWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url'
+import PDFJSWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
 import DocumentOutlineSidebar from './document-outline-sidebar.vue'
 import DocumentPages from './document-pages.vue'
@@ -159,6 +159,7 @@ import { findPageByOffset, getData, postData } from '../lib/utils.js'
 const BOOTSTRAP_MD = 768
 const BOOTSTRAP_LG = 992
 const GUTTER = 30
+const PAGE_BOTTOM_MARGIN = 40 // 24 px page number + 1rem/16px bottom margin
 const MAX_PDF_SIZE = 1024 * 1024 * 5
 
 function range(size, startAt = 0) {
@@ -563,12 +564,12 @@ export default {
         }
         p.image_url = this.pageTemplate.replace(/\{page\}/, p.number)
         const ratio = p.height / p.width
-        const normalSize = Math.ceil(zoomedWidth * ratio) + 60
+        const normalSize = Math.ceil(zoomedWidth * ratio) + PAGE_BOTTOM_MARGIN
         offset += normalSize
         p.offset = offset
         p.zoomedWidth = zoomedWidth
         p.normalSize = normalSize
-        p.smallSize = Math.ceil(smallWidth * ratio) + 40
+        p.smallSize = Math.ceil(smallWidth * ratio) + PAGE_BOTTOM_MARGIN
 
         return p
       })
@@ -620,9 +621,9 @@ export default {
       if (this.isFramed) {
         getScroll(this.$refs.document).scrollTo(0, offset)
       } else {
-        const top = this.$refs.documentContainer.offsetTop
+        const top = this.$refs.document.offsetTop
         const barHeight = this.$refs.toolbarBars.clientHeight
-        window.scrollTo(0, top + offset - barHeight)
+        window.scrollTo(0, top + offset + barHeight)
       }
       this.currentPage = number
       console.log('navigate scroll', offset)
@@ -811,32 +812,61 @@ export default {
         postData(url, {}, this.$root.csrfToken, 'DELETE')
       }
     },
-    loadPDF() {
-      import('pdfjs-dist')
-        .then((PDFJS) => {
-          const currentModuleUrl = new URL(import.meta.url)
-          const staticOrigin = currentModuleUrl.origin
-          const configuredWorkerUrl = new URL(PDFJSWorkerUrl, import.meta.url)
-          const workerUrl = staticOrigin + configuredWorkerUrl.pathname
-          this.$root.PDFJS = PDFJS
-          this.$root.PDFJS.GlobalWorkerOptions.workerSrc = workerUrl
-          console.log('Loaded PDFJS', PDFJSWorkerUrl, this.$root.PDFJS)
-          console.log('Loading PDF', this.document.file_url)
-          const loadingTask = this.$root.PDFJS.getDocument({
-            url: this.document.file_url,
-            isEvalSupported: false
+    async loadPDF() {
+      const PDFJS = await import('pdfjs-dist')
+      const currentModuleUrl = new URL(import.meta.url)
+      const staticOrigin = currentModuleUrl.origin
+      const configuredWorkerUrl = new URL(PDFJSWorkerUrl, import.meta.url)
+      const workerUrl = staticOrigin + configuredWorkerUrl.pathname
+      this.$root.PDFJS = PDFJS
+      globalThis.pdfjsLib = PDFJS
+      this.$root.PDFJS.GlobalWorkerOptions.workerSrc = workerUrl
+      console.log('Loaded PDFJS', PDFJSWorkerUrl, this.$root.PDFJS)
+      console.log('Loading PDF', this.document.file_url)
+      try {
+        const loadingTask = this.$root.PDFJS.getDocument({
+          url: this.document.file_url
+          // isEvalSupported: false
+        })
+        this.pdfDocument = await loadingTask.promise
+      } catch (err) {
+        console.warn(err)
+        return
+      }
+      const viewer = await import('pdfjs-dist/web/pdf_viewer.mjs')
+      const linkService = new viewer.PDFLinkService({
+        // Fake event bus
+        eventBus: {
+          on: () => null,
+          dispatch: () => null
+        },
+        externalLinkTarget: viewer.LinkTarget.BLANK,
+        externalLinkRel: 'noopener nofollow noreferrer',
+        externalLinkEnabled: true
+      })
+      linkService.setDocument(this.pdfDocument)
+      linkService.setViewer({
+        scrollPageIntoView: (options) => {
+          this.navigate({
+            number: options.pageNumber,
+            source: 'link'
           })
-          loadingTask.promise
-            .then((pdfDocument) => {
-              this.pdfDocument = pdfDocument
-            })
-            .catch((err) => {
-              console.warn(err)
-            })
-        })
-        .catch((err) => {
-          console.warn(err)
-        })
+        },
+        pageLabelToPageNumber: (val) => val,
+        nextPage: () => {
+          this.navigate({
+            number: this.currentPage + 1,
+            source: 'link'
+          })
+        },
+        previousPage: () => {
+          this.navigate({
+            number: Math.max(1, this.currentPage - 1),
+            source: 'link'
+          })
+        }
+      })
+      this.$root.linkService = linkService
     }
   },
   provide() {
